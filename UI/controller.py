@@ -58,6 +58,41 @@ class Controller:
         self._view.lista_visualizzazione_2.controls.append(ft.Text(f"Archi < {soglia}: {minori}, Archi > {soglia}: {maggiori}"))
         self._view.page.update()
 
-    """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+
+    def handle_cammino_minimo(self, e):
+        self._view.lista_visualizzazione_3.controls.clear()
+
+        # Prima pulisco la listview, poi controllo tutti i parametri soprattutto quelli in input dalla view
+        # Poi chiamo la funzione del model che aveva dentro di sè la ricorsione e che ha dato il risultato finale
+        # Faccio un controllo sul suo output e se è tutto apposto lo appendo. Per finire aggiorno la view
+
+        # 1. controllo che il grafo esista
+        if self._model.G.number_of_nodes() == 0:
+            self._view.show_alert("Crea prima il grafo")
+            return
+
+        # 2. leggo e controllo la soglia
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except (TypeError, ValueError):
+            self._view.show_alert("Inserisci una soglia numerica valida")
+            return
+
+        # 3. chiamo il Model
+        cammino = self._model.cerca_cammino_minimo(soglia)
+
+        # 4. mostro il risultato
+        if len(cammino) == 0:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido con questi vincoli"))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Cammino minimo trovato:"))
+            for nodo in cammino:
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(str(nodo)))
+
+        self._view.update()
+
+
+
 
