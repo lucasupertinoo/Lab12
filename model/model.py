@@ -27,17 +27,15 @@ class Model:
         if id_mag_validi is None:
             return
 
-        mappa_id_magazzini = {m: m for m in id_mag_validi}
+        self.id_map = {m.id: m for m in DAO.get_magazzini()}
         for magazzino in id_mag_validi:
             if magazzino not in self.G:
                 self.G.add_node(magazzino)
 
         for rotta in rotte:
-            m1 = mappa_id_magazzini.get(rotta.id_magazzino_1)
-            m2 = mappa_id_magazzini.get(rotta.id_magazzino_2)
             peso = rotta.peso
-            if m1 is not None and m2 is not None and peso is not None:
-                self.G.add_edge(m1, m2, peso=peso)
+            if rotta.id_magazzino_1 is not None and rotta.id_magazzino_2 is not None and peso is not None:
+                self.G.add_edge(rotta.id_magazzino_1, rotta.id_magazzino_2, peso=peso)
 
     def get_edges_weight_min_max(self):
         """
@@ -107,7 +105,7 @@ class Model:
                 if vicino in parziale:
                     continue    # Parziale contiene già tutti i nodi esplorati: se il vicino è già lì allora non lo conto più
                 peso_arco = self.G[ultimo][vicino].get("peso")
-                if peso_arco is not None and peso_arco <= soglia:    # Controllo che superi la soglia
+                if peso_arco is not None and peso_arco > soglia:    # Controllo che superi la soglia
                     parziale.append(vicino) # Lo visito
                     ricorsione(parziale, peso_corrente + peso_arco)     # Ricorro
                     parziale.pop()  # Backtracking

@@ -71,27 +71,36 @@ class Controller:
             self._view.show_alert("Crea prima il grafo")
             return
 
-        # 2. leggo e controllo la soglia
+        # 2. leggo e controllo la soglia (anche l'intervallo, come in Conta Archi)
         try:
             soglia = float(self._view.txt_soglia.value)
         except (TypeError, ValueError):
             self._view.show_alert("Inserisci una soglia numerica valida")
             return
+        min_p, max_p = self._model.get_edges_weight_min_max()
+        if soglia < min_p or soglia > max_p:
+            self._view.show_alert(f"Soglia fuori range ({min_p:.2f}-{max_p:.2f})")
+            return
 
         # 3. chiamo il Model
         cammino = self._model.cerca_cammino_minimo(soglia)
 
-        # 4. mostro il risultato
+        # 4. mostro il risultato: un arco per riga, con il peso
         if len(cammino) == 0:
             self._view.lista_visualizzazione_3.controls.append(
                 ft.Text("Nessun cammino valido con questi vincoli"))
         else:
-            self._view.lista_visualizzazione_3.controls.append(
-                ft.Text("Cammino minimo trovato:"))
-            for nodo in cammino:
-                self._view.lista_visualizzazione_3.controls.append(ft.Text(str(nodo)))
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Cammino minimo:"))
+            for i in range(len(cammino) - 1):
+                u, v = cammino[i], cammino[i + 1]   # Prendo un nodo e il suo successivo collegato
+                peso = self._model.G[u][v]["peso"]
+                m1 = self._model.id_map[u]
+                m2 = self._model.id_map[v]
+                self._view.lista_visualizzazione_3.controls.append(
+                    ft.Text(f"{m1} --> {m2} [peso: {peso:.2f}]"))
 
         self._view.update()
+
 
 
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 class Magazzini:
     id: int
     nome: str
+    citta: str
 
     def __eq__(self, other):
         return isinstance(other, Magazzini) and self.id == other.id

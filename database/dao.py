@@ -28,7 +28,7 @@ class DAO:
             return None
 
         cursor = cnx.cursor(dictionary=True)
-        query = """SELECT id, nome
+        query = """SELECT id, nome, citta
                    FROM magazzino"""
 
         try:
@@ -37,6 +37,7 @@ class DAO:
                 stazione = Magazzini(
                     id=row["id"],
                     nome=row["nome"],
+                    citta=row["citta"]
                 )
                 result.append(stazione)
         except Exception as e:
